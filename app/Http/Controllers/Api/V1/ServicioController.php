@@ -3,47 +3,57 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreServicioRequest;
+use App\Http\Requests\UpdateServicioRequest;
+use App\Http\Resources\ServicioResource;
+use App\Models\Servicio;
 use Illuminate\Http\Request;
 
 class ServicioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $this->authorize('viewAny', Servicio::class);
+
+        $servicios = Servicio::query()
+            ->when($request->q, fn ($query, $texto) =>
+                $query->where('nombre', 'ilike', "%{$texto}%")
+            )
+            ->orderBy('nombre')
+            ->paginate(min($request->integer('per_page', 15), 100));
+
+        return ServicioResource::collection($servicios);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreServicioRequest $request)
     {
-        //
+        $servicio = Servicio::create($request->validated());
+
+        return (new ServicioResource($servicio))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Servicio $servicio)
     {
-        //
+        $this->authorize('view', $servicio);
+
+        return new ServicioResource($servicio);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(UpdateServicioRequest $request, Servicio $servicio)
     {
-        //
+        $servicio->update($request->validated());
+
+        return new ServicioResource($servicio);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Servicio $servicio)
     {
-        //
+        $this->authorize('delete', $servicio);
+
+        $servicio->delete();
+
+        return response()->noContent();
     }
 }

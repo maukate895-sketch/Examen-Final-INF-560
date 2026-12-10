@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turismo Potosí | Descubre Bolivia</title>
+<style>
+:root{--gold:#d6ad60;--dark:#17201f;--cream:#f7f5ef}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:#26302e}
+header{height:76px;background:#17201f;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:sticky;top:0;z-index:2}
+.logo{font-size:21px;font-weight:bold;letter-spacing:2px;color:var(--gold)}
+nav a{color:white;text-decoration:none;margin-left:25px;font-size:14px}
+.hero{min-height:510px;background:linear-gradient(90deg,#101b1bdc,#101b1b30),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800') center/cover;display:flex;align-items:center;padding:7%;color:white}
+.hero-content{max-width:650px}.eyebrow{color:var(--gold);letter-spacing:4px;font-size:13px}
+h1{font-family:Georgia,serif;font-size:clamp(42px,7vw,76px);line-height:1.05;margin:18px 0}
+.hero p{font-size:18px;line-height:1.7;color:#eee}
+.btn{background:var(--gold);color:#17201f;border:0;padding:14px 24px;border-radius:4px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+section{padding:65px 7%}.section-title{text-align:center;font-family:Georgia,serif;font-size:36px;margin:8px}
+.subtitle{text-align:center;color:#777;margin-bottom:35px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.card{background:white;border-radius:9px;overflow:hidden;box-shadow:0 5px 22px #00000012}
+.card img{width:100%;height:190px;object-fit:cover}
+.card-body{padding:20px}.card h3{font-family:Georgia,serif;font-size:23px;margin:5px 0 12px}
+.price{color:#98702e;font-weight:bold;font-size:18px}.muted{color:#777;font-size:14px;line-height:1.6}
+.login{background:#eae6dc}.login-box{max-width:440px;margin:auto;background:white;padding:30px;border-radius:10px;box-shadow:0 5px 25px #0001}
+input{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #ddd;border-radius:5px}
+.login-box .btn{width:100%}#message{font-size:14px;color:#8b572d;margin-top:12px}
+#catalog{display:none}#userbar{display:none;color:var(--gold);font-size:13px}
+footer{background:#17201f;color:#ddd;text-align:center;padding:30px;font-size:13px}
+@media(max-width:600px){header{padding:0 5%}nav a{margin-left:10px;font-size:12px}.hero{min-height:430px}section{padding:48px 5%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TURISMO POTOSÍ</div>
+ <nav><a href="#inicio">Inicio</a><a href="#destinos">Destinos</a><a href="#acceso">Acceder</a></nav>
+ <span id="userbar"></span>
+</header>
+<div class="hero" id="inicio">
+ <div class="hero-content">
+  <div class="eyebrow">BOLIVIA · POTOSÍ</div>
+  <h1>Tu próxima aventura comienza aquí.</h1>
+  <p>Descubre paisajes extraordinarios, cultura e historia. Vive experiencias inolvidables con Turismo Potosí.</p>
+  <a class="btn" href="#destinos">EXPLORAR TOURS</a>
+ </div>
+</div>
+<section id="destinos">
+ <div class="eyebrow" style="text-align:center">EXPERIENCIAS ÚNICAS</div>
+ <h2 class="section-title">Descubre nuestros destinos</h2>
+ <p class="subtitle">Explora algunas de las maravillas de Bolivia.</p>
+ <div class="cards" id="cards">
+  <article class="card"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700"><div class="card-body"><h3>Salar de Uyuni</h3><p class="muted">Un paisaje extraordinario que parece no tener fin.</p></div></article>
+  <article class="card"><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?w=700"><div class="card-body"><h3>Lagunas andinas</h3><p class="muted">Naturaleza, colores y aventura en los Andes.</p></div></article>
+  <article class="card"><img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=700"><div class="card-body"><h3>Historia de Potosí</h3><p class="muted">Descubre el patrimonio y la cultura potosina.</p></div></article>
+ </div>
+ <p class="subtitle" id="catalog-note">Inicia sesión para consultar los tours disponibles en nuestra API.</p>
+</section>
+<section class="login" id="acceso">
+ <div class="login-box">
+  <div class="eyebrow">BIENVENIDO</div>
+  <h2 style="font-family:Georgia,serif">Accede a tu cuenta</h2>
+  <p class="muted">Ingresa para consultar los tours y servicios.</p>
+  <form id="loginForm">
+   <label>Correo electrónico</label>
+   <input id="email" type="email" placeholder="tu@correo.com" required>
+   <label>Contraseña</label>
+   <input id="password" type="password" placeholder="Tu contraseña" required>
+   <button class="btn" type="submit">INICIAR SESIÓN</button>
+  </form>
+  <button id="logout" class="btn" style="display:none;margin-top:10px;width:100%">CERRAR SESIÓN</button>
+  <div id="message"></div>
+ </div>
+</section>
+<section id="catalog">
+ <div class="eyebrow" style="text-align:center">CATÁLOGO</div>
+ <h2 class="section-title">Tours disponibles</h2>
+ <div class="cards" id="tourCards"></div>
+</section>
+<footer>© 2026 Turismo Potosí · Proyecto académico INF-560</footer>
+<script>
+const API='/api/v1';
+const tokenKey='turismo_token';
+const message=document.getElementById('message');
+
+async function loadTours(){
+ const token=sessionStorage.getItem(tokenKey);
+ try{
+  const response=await fetch(API+'/tours',{headers:{'Accept':'application/json','Authorization':'Bearer '+token}});
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.message||'No tienes permiso para consultar los tours.');
+  const tours=result.data||[];
+  document.getElementById('tourCards').innerHTML=tours.map(t=>`
+   <article class="card">
+    ${t.imagen_url?`<img src="${t.imagen_url}" alt="Imagen de ${t.nombre}">`:`<img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700" alt="Destino turístico">`}
+    <div class="card-body"><h3>${escapeHTML(t.nombre)}</h3>
+    <p class="muted">${escapeHTML(t.descripcion||'Descubre esta experiencia turística.')}</p>
+    <p class="price">Bs ${Number(t.precio).toFixed(2)}</p>
+    <p class="muted">Duración: ${t.duracion_horas??'--'} horas · Cupos: ${t.cupos??'--'} · Fecha: ${t.fecha??'--'}</p></div>
+   </article>`).join('')||'<p>No hay tours disponibles.</p>';
+  document.getElementById('catalog').style.display='block';
+  document.getElementById('catalog-note').textContent='Catálogo conectado con Turismo Potosí API.';
+ }catch(error){message.textContent=error.message}
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();message.textContent='Verificando acceso...';
+ try{
+  const response=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('password').value})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.message||'No se pudo iniciar sesión.');
+  sessionStorage.setItem(tokenKey,data.token);
+  document.getElementById('userbar').textContent=data.user.name||'Usuario';
+  document.getElementById('userbar').style.display='inline';
+  document.getElementById('loginForm').style.display='none';
+  document.getElementById('logout').style.display='block';
+  message.textContent='¡Bienvenido! Cargando tours...';
+  await loadTours();
+ }catch(error){message.textContent=error.message}
+});
+document.getElementById('logout').addEventListener('click',async()=>{
+ const token=sessionStorage.getItem(tokenKey);
+ try{await fetch(API+'/auth/logout',{method:'POST',headers:{'Accept':'application/json','Authorization':'Bearer '+token}})}catch(e){}
+ sessionStorage.removeItem(tokenKey);
+ location.reload();
+});
+if(sessionStorage.getItem(tokenKey)){
+ document.getElementById('loginForm').style.display='none';
+ document.getElementById('logout').style.display='block';
+ document.getElementById('userbar').style.display='inline';
+ loadTours();
+}
+</script>
+</body>
+</html>

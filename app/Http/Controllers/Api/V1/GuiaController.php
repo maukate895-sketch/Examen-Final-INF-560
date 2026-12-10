@@ -3,47 +3,57 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreGuiaRequest;
+use App\Http\Requests\UpdateGuiaRequest;
+use App\Http\Resources\GuiaResource;
+use App\Models\Guia;
 use Illuminate\Http\Request;
 
 class GuiaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $this->authorize('viewAny', Guia::class);
+
+        $guias = Guia::query()
+            ->when($request->q, fn ($query, $texto) =>
+                $query->where('nombre', 'ilike', "%{$texto}%")
+            )
+            ->orderBy('nombre')
+            ->paginate(min($request->integer('per_page', 15), 100));
+
+        return GuiaResource::collection($guias);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreGuiaRequest $request)
     {
-        //
+        $guia = Guia::create($request->validated());
+
+        return (new GuiaResource($guia))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Guia $guia)
     {
-        //
+        $this->authorize('view', $guia);
+
+        return new GuiaResource($guia);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(UpdateGuiaRequest $request, Guia $guia)
     {
-        //
+        $guia->update($request->validated());
+
+        return new GuiaResource($guia);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Guia $guia)
     {
-        //
+        $this->authorize('delete', $guia);
+
+        $guia->delete();
+
+        return response()->noContent();
     }
 }

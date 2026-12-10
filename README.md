@@ -29,7 +29,7 @@ erDiagram
                 decimal precio }
 
 Método	Ruta	Acceso
-POSTMAN http://127.0.0.1:8000/docs/api
+POSTMAN http://127.0.0.1:8001/docs/api
 POST	/api/v1/auth/register	Público
 POST	/api/v1/auth/login	Público (5 por minuto)
 POST	/api/v1/auth/logout	Autenticado

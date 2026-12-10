@@ -2,23 +2,36 @@ services:
   db:
     image: postgres:18
     environment:
-      POSTGRES_DB: turismo
+      POSTGRES_DB: turipotosi_final
       POSTGRES_USER: turismo
       POSTGRES_PASSWORD: secret
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U turismo']
+      test: ["CMD-SHELL", "pg_isready -U turismo -d turipotosi_final"]
       interval: 5s
+      timeout: 5s
       retries: 10
+
   app:
     build: .
     ports:
-      - '8000:8000'
+      - "8001:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: turipotosi_final
+      DB_USERNAME: turismo
+      DB_PASSWORD: secret
+      CACHE_STORE: file
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - .:/var/www
+
 volumes:
   pgdata:
