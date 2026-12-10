@@ -17,10 +17,11 @@ class Reserva extends Model
     }
     public function tour()
     {
-        return $this->belongsTo(Tour::class);
+        return $this->belongsTo(Tour::class)->withTrashed();
     }
     public function servicios()
     {
         return $this->belongsToMany(Servicio::class)->withPivot('cantidad', 'precio_unitario')->withTimestamps();
     }
 }
+

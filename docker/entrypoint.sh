@@ -19,4 +19,4 @@ php artisan config:clear
 php artisan storage:link --force
 php artisan migrate --force
 
-exec php -S 0.0.0.0:8000 -t public public/index.php
+exec php -S 0.0.0.0:8000 -t public docker/router.php
